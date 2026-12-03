@@ -1,0 +1,106 @@
+:root { --paper: #fbf7f1; --blush: #f6e6e1; --sand: #f2ebe2; --sage: #e8eee5; --sage-d: #5e7466; --ink: #2b2f2c; --rose: #b9696b; --gold: #b39255; --wax: #9b2d30; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--ink); font: 400 1.2rem/1.7 "Cormorant Garamond", serif; overflow-x: hidden; }
+h1, h2, h3 { font-weight: 400; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.divider { width: 150px; color: var(--gold); }
+.kicker { font: 400 .95rem "Jost", sans-serif; letter-spacing: .14em; color: var(--sage-d); }
+
+/* ---- Gate ---- */
+.gate { position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: 3.4rem; overflow: hidden; background: radial-gradient(circle at 50% 30%, #fffaf5, var(--blush) 70%); }
+.gm { position: absolute; width: 140vmax; color: var(--gold); opacity: .22; animation: spin 160s linear infinite; }
+.env { position: relative; width: min(360px, 84vw); aspect-ratio: 3/2; perspective: 1000px; filter: drop-shadow(0 18px 28px rgba(80, 50, 40, .18)); }
+.env > * { position: absolute; }
+.e-back { inset: 0; background: #e9dfd1; border-radius: 4px; }
+.e-front { inset: 0; background: linear-gradient(#f9f3ea, #f3eadc); clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); border-radius: 4px; z-index: 2; }
+.e-flap { inset: 0 0 auto; height: 60%; background: linear-gradient(#f6eee1, #eadfcd); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; z-index: 4; }
+.e-card { inset: 7% 7% 7%; z-index: 1; background: #fffdf9; border-radius: 3px; display: grid; place-content: center; justify-items: center; text-align: center; gap: .1rem; box-shadow: 0 0 0 1px rgba(179, 146, 85, .5), inset 0 0 0 5px #fffdf9, inset 0 0 0 6px rgba(179, 146, 85, .5); }
+.e-card i { font: .8rem "Tiro Devanagari Sanskrit", serif; color: var(--gold); font-style: normal; }
+.e-card b { font: italic 300 1.8rem/1.1 "Cormorant Garamond", serif; } .e-card em { font: .6rem "Jost", sans-serif; letter-spacing: .4em; color: var(--rose); }
+.seal { z-index: 5; left: 50%; top: 58%; width: 104px; height: 104px; margin: -52px 0 0 -52px; background: none; border: 0; cursor: pointer; animation: beat 2.6s ease-in-out infinite; filter: drop-shadow(0 6px 8px rgba(70, 15, 20, .45)); }
+.seal:hover { animation-play-state: paused; }
+@keyframes beat { 50% { transform: scale(1.06); } }
+.half { position: absolute; inset: 0; } .half svg { width: 100%; height: 100%; display: block; }
+.half.l { clip-path: polygon(0 0, 53% 0, 46% 28%, 55% 55%, 48% 100%, 0 100%); } .half.r { clip-path: polygon(53% 0, 100% 0, 100% 100%, 48% 100%, 55% 55%, 46% 28%); }
+.tap { font: 400 .95rem "Jost", sans-serif; letter-spacing: .14em; color: var(--sage-d); }
+
+/* ---- Hero ---- */
+.hero { position: relative; min-height: 100svh; display: grid; place-items: center; padding: 5rem 1.5rem; text-align: center; overflow: hidden; background: linear-gradient(var(--paper), var(--blush)); }
+.mandala { color: var(--gold); opacity: .4; }
+.ml, .mr { position: absolute; top: 50%; width: min(70vw, 620px); margin-top: calc(min(70vw, 620px) / -2); }
+.ml { left: calc(min(70vw, 620px) / -2.4); } .mr { right: calc(min(70vw, 620px) / -2.4); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.inner { position: relative; display: grid; justify-items: center; gap: 1.3rem; max-width: 760px; }
+.ganesh { font: 1.3rem "Tiro Devanagari Sanskrit", serif; color: var(--rose); }
+.shloka { font: 1.45rem/2 "Tiro Devanagari Sanskrit", serif; }
+.small { max-width: 34ch; font-size: 1.3rem; line-height: 1.7; }
+.small b { display: block; margin: .2rem 0; font: 500 1.5rem "Cormorant Garamond", serif; letter-spacing: .04em; color: var(--sage-d); }
+.names { display: grid; justify-items: center; gap: .9rem; margin: .8rem 0; }
+.names span { font: italic 300 clamp(4rem, 16vw, 8.6rem) / .82 "Cormorant Garamond", serif; }
+.names em { font: 400 .85rem "Jost", sans-serif; letter-spacing: .5em; padding-left: .5em; color: var(--rose); }
+
+/* ---- Countdown ---- */
+.count { background: var(--sage); padding: 4.5rem 1.25rem; text-align: center; display: grid; gap: 2rem; justify-items: center; }
+.units { display: flex; justify-content: center; gap: clamp(1rem, 6vw, 4.5rem); }
+.unit { display: grid; gap: .2rem; min-width: 4rem; }
+.unit + .unit { border-left: 1px solid rgba(94, 116, 102, .35); padding-left: clamp(1rem, 6vw, 4.5rem); }
+.num { height: clamp(3.4rem, 11vw, 5.8rem); overflow: hidden; font: 300 clamp(3rem, 10vw, 5.4rem) / 1.1 "Cormorant Garamond", serif; color: var(--sage-d); font-variant-numeric: tabular-nums; }
+.num span { display: block; }
+.unit small { font: 400 .8rem "Jost", sans-serif; letter-spacing: .12em; color: var(--ink); opacity: .7; }
+
+/* ---- Functions ---- */
+.day { padding: 6rem 1.25rem; text-align: center; background: var(--paper); }
+.wrap { max-width: 1180px; margin: auto; }
+.day h2 { font: 300 clamp(2.2rem, 7vw, 3.6rem) "Cormorant Garamond", serif; }
+.when { font: 400 .95rem "Jost", sans-serif; letter-spacing: .14em; color: var(--rose); margin: .4rem 0 3rem; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+.card { background: var(--sand); border-radius: 140px 140px 16px 16px; padding: 2.4rem 1rem 2rem; box-shadow: inset 0 0 0 1px var(--gold), inset 0 0 0 6px var(--sand), inset 0 0 0 7px rgba(179, 146, 85, .45); }
+.art { width: 100%; max-width: 180px; }
+.time { font: 400 .95rem "Jost", sans-serif; letter-spacing: .12em; color: var(--rose); margin-top: .8rem; }
+.card h3 { font: 500 1.55rem/1.2 "Cormorant Garamond", serif; margin-top: .1rem; }
+.venue { display: grid; gap: .1rem; margin-top: 3.2rem; font-style: normal; font-size: 1.35rem; justify-items: center; }
+.vl { font: 400 .8rem "Jost", sans-serif; letter-spacing: .2em; color: var(--sage-d); margin-bottom: .4rem; }
+.venue a { margin-top: 1rem; padding: .55rem 1.7rem; border: 1px solid var(--sage-d); border-radius: 999px; color: var(--sage-d); text-decoration: none; font: 400 .85rem "Jost", sans-serif; letter-spacing: .1em; transition: background .3s, color .3s; }
+.venue a:hover { background: var(--sage-d); color: #fff; }
+
+/* ---- Pheras (scroll-pinned) ---- */
+.pin { height: 480vh; background: linear-gradient(var(--paper), var(--blush) 40%, var(--paper)); }
+.sticky { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; justify-items: center; gap: .5rem; padding: 1rem; text-align: center; }
+.phera-title { font: italic 300 clamp(3rem, 11vw, 5rem) / 1 "Cormorant Garamond", serif; }
+.scene { position: relative; width: min(92vw, 540px, calc(60svh * 1.4)); aspect-ratio: 7/5; margin-top: .4rem; border-radius: 26px; overflow: hidden; background: radial-gradient(ellipse at 50% 80%, #fff6ee, var(--sand) 75%); box-shadow: 0 0 0 1px rgba(179, 146, 85, .5), 0 24px 40px rgba(90, 60, 50, .1); }
+.media { width: 100%; height: 100%; object-fit: cover; }
+.garland { position: absolute; top: 0; left: 0; width: 100%; height: 14%; }
+.ring { position: absolute; left: 50%; top: 74%; width: 70%; height: 29%; transform: translate(-50%, -50%); border: 1px dashed var(--gold); border-radius: 50%; background: rgba(179, 146, 85, .07); }
+.agni { position: absolute; left: 50%; top: 76%; width: 13%; z-index: 2; } .agni svg { width: 100%; display: block; }
+.couple { position: absolute; width: 22%; } .couple-svg { width: 100%; display: block; }
+.petal { position: absolute; top: 10%; width: 7px; height: 5px; border-radius: 80% 0; background: #e8607a; opacity: 0; animation: petal 7s linear infinite; }
+.petal:nth-of-type(odd) { background: #f2a33a; }
+@keyframes petal { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate(18px, 240px) rotate(360deg); opacity: 0; } }
+.caption { min-height: 2.4rem; font-size: 1.3rem; } .caption b { font-weight: 500; color: var(--rose); }
+
+.venue-sec { padding-top: 2rem; } .venue-sec .venue { margin-top: 0; }
+
+/* ---- Small animations ---- */
+.bob { animation: bob .8s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-3px); } }
+.tail { transform-box: fill-box; transform-origin: 50% 0; animation: tail 1.4s ease-in-out infinite alternate; } @keyframes tail { to { transform: skewX(-4deg); } }
+.fl { transform-box: fill-box; transform-origin: 50% 100%; animation: flick .7s ease-in-out infinite alternate; } .fl.b { animation-duration: .5s; }
+@keyframes flick { from { transform: scale(.92, 1.05) skewX(-3deg); } to { transform: scale(1.06, .94) skewX(3deg); } }
+.smoke { opacity: 0; animation: smoke 3.6s ease-out infinite; } @keyframes smoke { 0% { opacity: .35; transform: translateY(10px) scale(.5); } 100% { opacity: 0; transform: translateY(-50px) scale(1.8); } }
+.spark { transform-box: fill-box; transform-origin: center; animation: twinkle 1.8s ease-in-out infinite; } @keyframes twinkle { 0%, 100% { opacity: .2; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.2); } }
+.halo { transform-origin: 80px 62px; animation: spin 30s linear infinite; }
+.leaf { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3s ease-in-out infinite alternate; } @keyframes sway { to { transform: rotate(8deg); } }
+.rise { animation: floatup 3.4s ease-in infinite; } @keyframes floatup { 0% { transform: translateY(14px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+.stick { transform-box: fill-box; transform-origin: 50% 100%; } .s1 { animation: tap1 1.3s ease-in-out infinite; } .s2 { animation: tap2 1.3s ease-in-out infinite; }
+@keyframes tap1 { 50% { transform: rotate(30deg); } } @keyframes tap2 { 50% { transform: rotate(-30deg); } }
+.clash { animation: clash 1.3s ease-in-out infinite; } @keyframes clash { 0%, 35%, 65%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+footer { text-align: center; padding: 4rem 1.5rem 5rem; background: var(--paper); } footer p { margin-top: 1.2rem; font: italic 300 1.9rem/1.4 "Cormorant Garamond", serif; }
+
+/* ---- Responsive ---- */
+@media (max-width: 1020px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) {
+  body { font-size: 1.1rem; }
+  .grid { gap: 1rem; } .card { border-radius: 90px 90px 14px 14px; padding: 1.6rem .6rem 1.4rem; } .card h3 { font-size: 1.2rem; }
+  .day { padding: 4rem 1rem; } .shloka { font-size: 1.25rem; } .unit { min-width: 3.2rem; } .seal { width: 92px; height: 92px; margin: -46px 0 0 -46px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
