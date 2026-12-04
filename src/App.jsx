@@ -14,6 +14,8 @@ const W = {
 };
 // 🖼️ Couple image for the pheras (transparent PNG in /public)
 const COUPLE_IMG = "/couple.png";
+// 🎵 Put your own copy of the song in /public as sajna.mp3 (not included: it is copyrighted)
+const MUSIC = "/sajna.mp3";
 
 const ease = [0.22, 1, 0.36, 1];
 const Reveal = ({ children, delay = 0, y = 28, className }) => (
@@ -86,7 +88,7 @@ const Kalash = () => (
     <circle cx="80" cy="42" r="12" fill="#C98B5A" />
     <path d="M66 54 h28 q16 6 16 24 q0 22 -30 22 q-30 0 -30 -22 q0 -18 16 -24z" fill="#C9A24D" />
     <path d="M62 56 h36" stroke="#B9505A" strokeWidth="4" />
-    <text x="80" y="88" textAnchor="middle" fontSize="20" fill="#7A2E3A" fontFamily="Tiro Devanagari Sanskrit">ॐ</text>
+    <text x="80" y="88" textAnchor="middle" fontSize="20" fill="#7A2E3A" fontFamily="Rozha One">ॐ</text>
     <Sparkle x={30} y={28} /><Sparkle x={132} y={34} d={.5} /><Sparkle x={40} y={96} d={1} /><Sparkle x={128} y={92} d={1.5} />
   </svg>
 );
@@ -113,8 +115,70 @@ const Garba = () => (
   </svg>
 );
 
-const VOWS = ["Nourishment", "Strength", "Prosperity", "Happiness", "Family", "Long life together", "Friendship & loyalty"];
-const ord = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh"];
+const ORD_HI = ["पहला", "दूसरा", "तीसरा", "चौथा", "पाँचवाँ", "छठा", "सातवाँ"];
+const VOWS_HI = ["अन्न और पोषण", "बल और आरोग्य", "धन और समृद्धि", "सुख और सौहार्द", "परिवार और संतान", "दीर्घ आयु", "मित्रता और निष्ठा"];
+const PETAL_COLORS = ["#E8607A", "#C9344F", "#F4A7B5", "#F2A33A", "#FFD27D", "#F7C6D0"];
+
+/* ---------- Rose / flower petal shower (fullscreen) ---------- */
+function PetalShower() {
+  const petals = useMemo(() => [...Array(80)].map((_, i) => ({
+    x: Math.random() * 100, delay: Math.random() * 1.8, dur: 3.2 + Math.random() * 2.8, size: 12 + Math.random() * 16,
+    dx: (Math.random() - 0.5) * 240, rot: 360 + Math.random() * 540, c: PETAL_COLORS[i % PETAL_COLORS.length], round: i % 3 === 0,
+  })), []);
+  return (
+    <div className="shower" aria-hidden="true">
+      {petals.map((p, i) => (
+        <i key={i} style={{ left: `${p.x}%`, width: p.size, height: p.size * 1.25, animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s`, "--dx": `${p.dx}px`, "--rot": `${p.rot}deg`,
+          borderRadius: p.round ? "50% 50% 50% 0 / 60% 60% 40% 40%" : "80% 0 80% 0", background: `radial-gradient(circle at 30% 25%, rgba(255,255,255,.55), transparent 40%), ${p.c}` }} />
+      ))}
+    </div>
+  );
+}
+
+/* ---------- Fireworks + confetti finale (canvas) ---------- */
+function Fireworks({ run }) {
+  const cv = useRef(null);
+  useEffect(() => {
+    if (!run) return;
+    const c = cv.current, ctx = c.getContext("2d"), r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    c.width = r.width * d; c.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    const W = r.width, H = r.height, cols = ["#FFD36B", "#F2A33A", "#FF7A93", "#E8607A", "#FFF1C1", "#9FE0B8", "#F7C6D0"];
+    const pick = () => cols[(Math.random() * cols.length) | 0];
+    const parts = [], rockets = [], conf = [];
+    const t0 = performance.now(); let last = t0, next = 0, raf;
+    const burst = (x, y) => {
+      const a1 = pick(), a2 = pick();
+      for (let i = 0; i < 80; i++) { const a = (Math.PI * 2 * i) / 80, sp = 1.2 + Math.random() * 3.4; parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, dec: 0.009 + Math.random() * 0.01, c: i % 3 ? a1 : a2, s: 1.4 + Math.random() * 1.6 }); }
+    };
+    const tick = (now) => {
+      const k = Math.min(2, (now - last) / 16.7), el = now - t0; last = now;
+      ctx.clearRect(0, 0, W, H);
+      if (el < 7500 && now > next) { rockets.push({ x: W * (0.12 + Math.random() * 0.76), y: H, ty: H * (0.1 + Math.random() * 0.32), v: 6 + Math.random() * 2.5 }); next = now + 380 + Math.random() * 480; }
+      if (el < 8000 && Math.random() < 0.5) conf.push({ x: Math.random() * W, y: -10, vy: 1.2 + Math.random() * 1.6, sw: Math.random() * 6, a: Math.random() * 6, c: pick(), w: 5 + Math.random() * 5 });
+      ctx.globalCompositeOperation = "source-over";
+      for (let i = conf.length - 1; i >= 0; i--) {
+        const q = conf[i]; q.y += q.vy * k; q.a += 0.08 * k; q.x += Math.sin(q.a) * 0.8 * k;
+        if (q.y > H + 10) { conf.splice(i, 1); continue; }
+        ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.a); ctx.fillStyle = q.c; ctx.globalAlpha = 0.9; ctx.fillRect(-q.w / 2, -2, q.w, 4); ctx.restore();
+      }
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const q = rockets[i]; q.y -= q.v * k; ctx.globalAlpha = 0.9; ctx.fillStyle = "#FFE9A8"; ctx.fillRect(q.x - 1, q.y, 2, 12);
+        if (q.y <= q.ty) { burst(q.x, q.y); rockets.splice(i, 1); }
+      }
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const q = parts[i]; q.vy += 0.035 * k; q.vx *= 0.992; q.x += q.vx * k; q.y += q.vy * k; q.life -= q.dec * k;
+        if (q.life <= 0) { parts.splice(i, 1); continue; }
+        ctx.globalAlpha = q.life; ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, q.s, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (el < 9500 || parts.length || rockets.length || conf.length) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); ctx.clearRect(0, 0, W, H); };
+  }, [run]);
+  return <canvas ref={cv} className="fx" aria-hidden="true" />;
+}
 
 /* ---------- Pheras: plays by itself when the section comes into view ---------- */
 function Pheras() {
@@ -123,6 +187,7 @@ function Pheras() {
   const [run, setRun] = useState(0);
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
+  const [finale, setFinale] = useState(false);
   const rounds = useMotionValue(0), fire = useMotionValue(0), appear = useMotionValue(0);
   const th = useTransform(rounds, (r) => Math.PI / 2 + r * 2 * Math.PI);
   const left = useTransform(th, (t) => `${50 + 31 * Math.cos(t)}%`);
@@ -133,7 +198,7 @@ function Pheras() {
   useMotionValueEvent(rounds, "change", (r) => { setStep(r <= 0.01 ? 0 : Math.min(7, Math.floor(r) + 1)); setDone(r >= 6.99); });
   useEffect(() => {
     if (!inView) return;
-    rounds.set(0); fire.set(0); appear.set(0);
+    setFinale(false); rounds.set(0); fire.set(0); appear.set(0);
     const a = [
       animate(fire, 1, { duration: 1.4, ease }),
       animate(appear, 1, { duration: 1.2, delay: 0.7 }),
@@ -141,12 +206,24 @@ function Pheras() {
     ];
     return () => a.forEach((x) => x.stop());
   }, [inView, run]);
+  useEffect(() => {
+    if (!done) return;
+    setFinale(true);
+    const t = setTimeout(() => setFinale(false), 10500);
+    return () => clearTimeout(t);
+  }, [done]);
   const petals = [8, 24, 40, 58, 74, 90];
 
   return (
-    <section className="pheras" ref={ref}>
+    <section className={`pheras ${finale ? "night" : ""}`} ref={ref}>
+      <motion.div className="sky" animate={{ opacity: finale ? 1 : 0 }} transition={{ duration: 1 }} />
+      <Fireworks run={finale} />
       <p className="kicker">{W.day2.date} · 8:00 PM</p>
-      <h2 className="phera-title">Pheras</h2>
+      <AnimatePresence mode="wait">
+        <motion.h2 key={finale ? "hi" : "en"} className={`phera-title ${finale ? "hi" : ""}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+          {finale ? "शुभ विवाह" : "Pheras"}
+        </motion.h2>
+      </AnimatePresence>
       <div className="scene">
         {petals.map((l, i) => <span key={l} className="petal" style={{ left: `${l}%`, animationDelay: `${i * 1.1}s` }} />)}
         <motion.div className="glowfloor" style={{ opacity: fire }} />
@@ -157,14 +234,14 @@ function Pheras() {
           <motion.div style={{ scaleX: flip }}><img className="walk" src={COUPLE_IMG} alt="Couple taking pheras" draggable="false" /></motion.div>
         </motion.div>
       </div>
-      <div className="caption" aria-live="polite">
+      <div className="caption hi-text" lang="hi" aria-live="polite">
         <AnimatePresence mode="wait">
           <motion.p key={done ? "done" : step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
-            {done ? <><b>Seven steps, seven promises</b> · together, always</> : step === 0 ? "The sacred fire is lit" : <><b>{ord[step - 1]} phera</b> · {VOWS[step - 1]}</>}
+            {done ? <b>सात फेरे, सात वचन</b> : step === 0 ? "पावन अग्नि प्रज्वलित हुई" : <><b>{ORD_HI[step - 1]} फेरा</b> · {VOWS_HI[step - 1]}</>}
           </motion.p>
         </AnimatePresence>
       </div>
-      {done && <button className="replay" onClick={() => setRun((n) => n + 1)}>Watch again</button>}
+      {done && !finale && <button className="replay" lang="hi" onClick={() => setRun((n) => n + 1)}>फिर से देखें</button>}
     </section>
   );
 }
@@ -212,7 +289,7 @@ function SealArt() {
       </defs>
       <path d={d} fill="url(#wax)" filter="url(#relief)" />
       <circle cx="60" cy="60" r="41" fill="none" stroke="#7E2226" strokeWidth="1.2" opacity=".7" />
-      <g filter="url(#relief)" fill="#8C262B" fontFamily="Tiro Devanagari Hindi">
+      <g filter="url(#relief)" fill="#8C262B" fontFamily="Rozha One">
         <circle cx="60" cy="60" r="37" fill="none" stroke="#8C262B" strokeWidth="2.2" />
         <text x="42" y="74" textAnchor="middle" fontSize="38">अ</text>
         <text x="79" y="74" textAnchor="middle" fontSize="38">क</text>
@@ -221,29 +298,29 @@ function SealArt() {
     </svg>
   );
 }
-function Gate({ onDone }) {
+function Gate({ onStart, onDone }) {
   const [stage, setStage] = useState(0);
   const start = () => {
     if (stage) return;
-    setStage(1); setTimeout(() => setStage(2), 500); setTimeout(() => setStage(3), 1300); setTimeout(onDone, 3400);
+    onStart(); setStage(1);
+    setTimeout(() => setStage(2), 700); setTimeout(() => setStage(3), 1500); setTimeout(onDone, 3700);
   };
-  const half = (x, r) => ({ animate: stage ? { x, rotate: r, y: 12, opacity: 0 } : {}, transition: { duration: 0.7, ease } });
+  const bits = useMemo(() => [...Array(22)].map((_, i) => { const a = (i / 22) * Math.PI * 2 + Math.random() * 0.3, d = 90 + Math.random() * 150; return { x: Math.cos(a) * d, y: Math.sin(a) * d - 60, r: (Math.random() - 0.5) * 540, c: PETAL_COLORS[i % PETAL_COLORS.length], s: 10 + Math.random() * 10 }; }), []);
   return (
     <motion.div className="gate" exit={{ opacity: 0, scale: 1.04 }} transition={{ duration: 0.9, ease }}>
       <Mandala className="gm" />
       <div className="env">
         <div className="e-back" />
         <motion.div className="e-card" animate={{ y: stage >= 3 ? "-58%" : "0%" }} transition={{ duration: 1.2, ease }}>
-          <i>॥ श्री गणेशाय नमः ॥</i><b>{W.groom}</b><em>weds</em><b>{W.bride}</b>
+          <i lang="hi">॥ श्री गणेशाय नमः ॥</i><b>{W.groom}</b><em>weds</em><b>{W.bride}</b>
         </motion.div>
         <div className="e-front" />
         <motion.div className="e-flap" style={{ zIndex: stage >= 3 ? 0 : 4 }} animate={{ rotateX: stage >= 2 ? 180 : 0 }} transition={{ duration: 0.9, ease }} />
-        <button className="seal" onClick={start} aria-label="Break the seal and open the invitation">
-          <motion.span className="half l" {...half(-34, -16)}><SealArt /></motion.span>
-          <motion.span className="half r" {...half(34, 16)}><SealArt /></motion.span>
+        <button className={`seal ${stage ? "popped" : ""}`} onClick={start} aria-label="Open the invitation">
+          <motion.span className="half" animate={stage ? { scale: [1, 1.15, 0.2], opacity: [1, 1, 0], rotate: [0, -8, 14] } : {}} transition={{ duration: 0.7, ease }}><SealArt /></motion.span>
+          {stage > 0 && bits.map((b, i) => <motion.i key={i} className="bit" style={{ width: b.s, height: b.s * 1.3, background: b.c }} initial={{ x: 0, y: 0, scale: 0.2, opacity: 1, rotate: 0 }} animate={{ x: b.x, y: b.y + 120, scale: 1, opacity: 0, rotate: b.r }} transition={{ duration: 1.5, ease: [0.2, 0.8, 0.3, 1] }} />)}
         </button>
       </div>
-      <motion.p className="tap" animate={{ opacity: stage ? 0 : 1 }}>Tap the seal to open</motion.p>
     </motion.div>
   );
 }
@@ -263,18 +340,34 @@ const item = { hide: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition
 
 export default function App() {
   const [gate, setGate] = useState(true);
+  const [shower, setShower] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [hasMusic, setHasMusic] = useState(true);
+  const audio = useRef(null);
+  const startShow = () => {
+    setShower(true); setTimeout(() => setShower(false), 8500);
+    const a = audio.current; if (a) { a.volume = 0.7; a.play().then(() => setPlaying(true)).catch(() => {}); }
+  };
+  const toggleMusic = () => { const a = audio.current; if (!a) return; if (a.paused) { a.play(); setPlaying(true); } else { a.pause(); setPlaying(false); } };
   const { scrollY } = useScroll();
   const spin = useTransform(scrollY, [0, 3000], [0, 120]);
   return (
     <>
       <SvgDefs />
-      <AnimatePresence>{gate && <Gate onDone={() => setGate(false)} />}</AnimatePresence>
+      <audio ref={audio} src={MUSIC} loop preload="auto" onError={() => setHasMusic(false)} />
+      {shower && <PetalShower />}
+      <AnimatePresence>{gate && <Gate onStart={startShow} onDone={() => setGate(false)} />}</AnimatePresence>
+      {!gate && hasMusic && (
+        <button className={`music ${playing ? "on" : ""}`} onClick={toggleMusic} aria-label={playing ? "Pause music" : "Play music"}>
+          {playing ? <span className="eq"><i /><i /><i /><i /></span> : <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>}
+        </button>
+      )}
       <main>
         <section className="hero">
           <Mandala className="ml" style={{ rotate: spin }} /><Mandala className="mr" style={{ rotate: spin }} />
           <motion.div className="inner" variants={stagger} initial="hide" animate={gate ? "hide" : "show"}>
-            <motion.p variants={item} className="ganesh">॥ श्री गणेशाय नमः ॥</motion.p>
-            <motion.p variants={item} className="shloka">वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br />निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</motion.p>
+            <motion.p variants={item} className="ganesh" lang="hi">॥ श्री गणेशाय नमः ॥</motion.p>
+            <motion.p variants={item} className="shloka" lang="hi">वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।<br />निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</motion.p>
             <motion.div variants={item}><Divider /></motion.div>
             <motion.p variants={item} className="small">With the blessings of our elders, the family of<br /><b>{W.hosts}</b><br />joyfully invites you to the wedding of their son</motion.p>
             <motion.h1 variants={item} className="names"><span>{W.groom}</span><em>weds</em><span>{W.bride}</span></motion.h1>
