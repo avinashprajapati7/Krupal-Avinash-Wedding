@@ -113,10 +113,7 @@ footer { text-align: center; padding: 4rem 1.5rem 5rem; background: var(--paper)
 
 /* ---- Hindi (one royal font everywhere) ---- */
 .shloka { font-size: 1.3rem; letter-spacing: .01em; }
-.hi-text { font-family: var(--hindi); font-size: clamp(1.35rem, 5vw, 1.85rem); line-height: 1.7; }
-.hi-text b { font-weight: 400; color: var(--rose); }
 .phera-title.hi { font: 400 clamp(2.8rem, 11vw, 4.8rem) / 1.2 var(--hindi); letter-spacing: .02em; color: #ffe7a8; text-shadow: 0 0 24px rgba(255, 200, 90, .55); }
-.replay { font-family: var(--hindi); font-size: 1rem; letter-spacing: 0; }
 
 /* ---- Petal shower / seal petals ---- */
 .shower { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
