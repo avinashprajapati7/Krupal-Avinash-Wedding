@@ -64,27 +64,34 @@ h1, h2, h3 { font-weight: 400; }
 .venue a:hover { background: var(--sage-d); color: #fff; }
 
 /* ---- Pheras (scroll-pinned) ---- */
-.pin { height: 480vh; background: linear-gradient(var(--paper), var(--blush) 40%, var(--paper)); }
-.sticky { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; justify-items: center; gap: .5rem; padding: 1rem; text-align: center; }
-.phera-title { font: italic 300 clamp(3rem, 11vw, 5rem) / 1 "Cormorant Garamond", serif; }
-.scene { position: relative; width: min(92vw, 540px, calc(60svh * 1.4)); aspect-ratio: 7/5; margin-top: .4rem; border-radius: 26px; overflow: hidden; background: radial-gradient(ellipse at 50% 80%, #fff6ee, var(--sand) 75%); box-shadow: 0 0 0 1px rgba(179, 146, 85, .5), 0 24px 40px rgba(90, 60, 50, .1); }
-.media { width: 100%; height: 100%; object-fit: cover; }
-.garland { position: absolute; top: 0; left: 0; width: 100%; height: 14%; }
-.ring { position: absolute; left: 50%; top: 74%; width: 70%; height: 29%; transform: translate(-50%, -50%); border: 1px dashed var(--gold); border-radius: 50%; background: rgba(179, 146, 85, .07); }
-.agni { position: absolute; left: 50%; top: 76%; width: 13%; z-index: 2; } .agni svg { width: 100%; display: block; }
-.couple { position: absolute; width: 22%; } .couple-svg { width: 100%; display: block; }
-.petal { position: absolute; top: 10%; width: 7px; height: 5px; border-radius: 80% 0; background: #e8607a; opacity: 0; animation: petal 7s linear infinite; }
-.petal:nth-of-type(odd) { background: #f2a33a; }
-@keyframes petal { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate(18px, 240px) rotate(360deg); opacity: 0; } }
-.caption { min-height: 2.4rem; font-size: 1.3rem; } .caption b { font-weight: 500; color: var(--rose); }
 
 .venue-sec { padding-top: 2rem; } .venue-sec .venue { margin-top: 0; }
 
+/* ---- Pheras ---- */
+.pheras { padding: 3.5rem 1rem 3rem; text-align: center; display: grid; justify-items: center; gap: .4rem; background: linear-gradient(var(--paper), var(--blush) 45%, var(--paper)); }
+.phera-title { font: italic 300 clamp(3rem, 11vw, 5rem) / 1 "Cormorant Garamond", serif; }
+.scene { position: relative; width: min(94vw, 600px); aspect-ratio: 7/5; margin-top: .6rem; }
+.glowfloor { position: absolute; left: 50%; top: 74%; width: 80%; height: 36%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 170, 70, .38), rgba(255, 170, 70, 0) 70%); }
+.ring { position: absolute; left: 50%; top: 74%; width: 66%; height: 25%; transform: translate(-50%, -50%); border: 1px dashed var(--gold); border-radius: 50%; opacity: .7; }
+.agni { position: absolute; left: 50%; top: 77%; width: 22%; z-index: 2; } .kund-svg { width: 100%; display: block; overflow: visible; }
+.couple { position: absolute; width: 32%; } .couple img { width: 100%; display: block; filter: drop-shadow(0 6px 8px rgba(80, 40, 40, .2)); user-select: none; }
+.shadow { position: absolute; left: 8%; right: 8%; bottom: -3%; height: 7%; border-radius: 50%; background: radial-gradient(rgba(60, 30, 30, .3), transparent 70%); }
+.walk { transform-origin: 50% 100%; animation: walk .62s ease-in-out infinite alternate; }
+@keyframes walk { from { transform: translateY(0) rotate(-1.6deg); } to { transform: translateY(-5px) rotate(1.6deg); } }
+.petal { position: absolute; top: -2%; width: 8px; height: 6px; border-radius: 80% 0; background: #e8607a; opacity: 0; animation: petal 7s linear infinite; }
+.petal:nth-of-type(odd) { background: #f2a33a; }
+@keyframes petal { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate(18px, 280px) rotate(360deg); opacity: 0; } }
+.caption { min-height: 2.4rem; font-size: 1.3rem; } .caption b { font-weight: 500; color: var(--rose); }
+.replay { margin-top: .4rem; padding: .35rem 1.3rem; background: none; border: 1px solid var(--sage-d); border-radius: 999px; color: var(--sage-d); font: 400 .8rem "Jost", sans-serif; letter-spacing: .1em; cursor: pointer; }
+
+/* ---- Hawan flame ---- */
+.t { transform-box: fill-box; transform-origin: 50% 100%; animation: lick 1s ease-in-out infinite alternate; }
+.t1 { animation-duration: .85s; } .t2 { animation-duration: 1.05s; animation-delay: -.3s; } .t3 { animation-duration: .75s; } .t4 { animation-duration: .6s; animation-delay: -.2s; } .t5 { animation-duration: .5s; }
+@keyframes lick { 0% { transform: scale(1, 1) skewX(0); } 50% { transform: scale(.93, 1.1) skewX(4deg); } 100% { transform: scale(1.06, .93) skewX(-4deg); } }
+.glow { animation: glow 1.3s ease-in-out infinite alternate; } @keyframes glow { from { opacity: .65; } to { opacity: 1; } }
+.ember { transform-box: fill-box; animation: ember 2.2s ease-out infinite; } @keyframes ember { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(6px, -48px); opacity: 0; } }
+
 /* ---- Small animations ---- */
-.bob { animation: bob .8s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-3px); } }
-.tail { transform-box: fill-box; transform-origin: 50% 0; animation: tail 1.4s ease-in-out infinite alternate; } @keyframes tail { to { transform: skewX(-4deg); } }
-.fl { transform-box: fill-box; transform-origin: 50% 100%; animation: flick .7s ease-in-out infinite alternate; } .fl.b { animation-duration: .5s; }
-@keyframes flick { from { transform: scale(.92, 1.05) skewX(-3deg); } to { transform: scale(1.06, .94) skewX(3deg); } }
 .smoke { opacity: 0; animation: smoke 3.6s ease-out infinite; } @keyframes smoke { 0% { opacity: .35; transform: translateY(10px) scale(.5); } 100% { opacity: 0; transform: translateY(-50px) scale(1.8); } }
 .spark { transform-box: fill-box; transform-origin: center; animation: twinkle 1.8s ease-in-out infinite; } @keyframes twinkle { 0%, 100% { opacity: .2; transform: scale(.5); } 50% { opacity: 1; transform: scale(1.2); } }
 .halo { transform-origin: 80px 62px; animation: spin 30s linear infinite; }
