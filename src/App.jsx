@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import "./App.css";
 
 // ✏️ Edit all details here
@@ -12,9 +12,8 @@ const W = {
   day1: { date: "Monday, 1 February 2027", lines: ["B/61, Shivdarshan Society,", "Near Navyug School, Naroda, Ahmedabad"], map: "https://maps.app.goo.gl/RNTw2SgoTgmgqypH7" },
   day2: { date: "Tuesday, 2 February 2027", lines: ["Bagban Party Plot,", "Mansa-Vijapur Road, Mansa, Gandhinagar"], map: "https://maps.app.goo.gl/opxT2perMtU5SvUK8" },
 };
-// 🎞️ Have a licensed animated couple (video / GIF / WebP)? Put it in /public and set e.g. "/pheras.mp4".
-// It replaces the built-in couple and is shown inside the same scroll-pinned scene.
-const PHERAS_MEDIA = "";
+// 🖼️ Couple image for the pheras (transparent PNG in /public)
+const COUPLE_IMG = "/couple.png";
 
 const ease = [0.22, 1, 0.36, 1];
 const Reveal = ({ children, delay = 0, y = 28, className }) => (
@@ -36,11 +35,46 @@ const Divider = () => (
 );
 
 /* ---------- Function illustrations ---------- */
-const Flame = ({ s = 1 }) => (
+/* ---------- Hawan fire (shared) ---------- */
+const SvgDefs = () => (
+  <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+    <defs>
+      <linearGradient id="fOuter" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#F7931E" /><stop offset=".6" stopColor="#EE5A1E" /><stop offset="1" stopColor="#C8281C" /></linearGradient>
+      <linearGradient id="fMid" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#FFD24A" /><stop offset="1" stopColor="#FF9A26" /></linearGradient>
+      <linearGradient id="fCore" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#FFF8D8" /><stop offset="1" stopColor="#FFE07A" /></linearGradient>
+      <radialGradient id="fGlow"><stop offset="0" stopColor="#FFB347" stopOpacity=".55" /><stop offset="1" stopColor="#FF8A1E" stopOpacity="0" /></radialGradient>
+      <filter id="fWobble" x="-30%" y="-20%" width="160%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.05" numOctaves="2" seed="3" result="n">
+          <animate attributeName="baseFrequency" dur="4s" values="0.02 0.05;0.03 0.08;0.02 0.05" repeatCount="indefinite" />
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+);
+const Fire = ({ s = 1 }) => (
   <g transform={`scale(${s})`}>
-    <path className="fl a" d="M0 0 C-15 -10 -13 -30 0 -46 C13 -30 15 -10 0 0Z" fill="#EE8F3A" />
-    <path className="fl b" d="M0 0 C-9 -6 -8 -18 0 -30 C8 -18 9 -6 0 0Z" fill="#FFD36B" />
+    <ellipse className="glow" cx="0" cy="-26" rx="52" ry="44" fill="url(#fGlow)" />
+    <g filter="url(#fWobble)">
+      <path className="t t1" d="M-24 -2 C-34 -22 -18 -36 -22 -58 C-8 -46 -2 -28 -10 -6Z" fill="url(#fOuter)" />
+      <path className="t t2" d="M24 -2 C34 -20 18 -34 24 -54 C10 -44 4 -26 10 -6Z" fill="url(#fOuter)" />
+      <path className="t t3" d="M-18 -2 C-30 -24 -6 -44 -3 -64 C-1 -72 2 -76 4 -84 C12 -58 30 -36 18 -2Z" fill="url(#fOuter)" />
+      <path className="t t4" d="M-11 -2 C-18 -20 -3 -34 -1 -52 C1 -58 3 -62 4 -68 C9 -46 18 -24 11 -2Z" fill="url(#fMid)" />
+      <path className="t t5" d="M-6 -1 C-9 -12 -1 -20 0 -32 C2 -22 10 -12 6 -1Z" fill="url(#fCore)" />
+    </g>
+    {[[-14, 0], [10, .9], [0, 1.7], [18, 2.4]].map(([x, d], i) => <circle key={i} className="ember" style={{ animationDelay: `${d}s` }} cx={x} cy="-34" r="1.6" fill="#FFD36B" />)}
+    <rect x="-32" y="-9" width="64" height="10" rx="5" fill="#4E3020" transform="rotate(-7 0 -4)" />
+    <rect x="-32" y="-9" width="64" height="10" rx="5" fill="#6B4328" transform="rotate(7 0 -4)" />
+    <ellipse cx="0" cy="-3" rx="26" ry="3" fill="#FF7A2A" opacity=".85" />
   </g>
+);
+const Kund = () => (
+  <svg viewBox="-60 -112 120 132" className="kund-svg">
+    <ellipse cx="0" cy="15" rx="52" ry="6" fill="#000" opacity=".12" />
+    <path d="M-48 8 H48 L38 -8 H-38Z" fill="#D9A066" /><path d="M-48 8 H48 V16 H-48Z" fill="#A66A3E" />
+    <path d="M-34 -8 H34 L26 -20 H-26Z" fill="#E6B77C" /><path d="M-34 -8 H34 V-3 H-34Z" fill="#B27646" />
+    <g transform="translate(0 -17)"><Fire s={1} /></g>
+  </svg>
 );
 const Sparkle = ({ x, y, d = 0 }) => (
   <path className="spark" style={{ animationDelay: `${d}s` }} d={`M${x} ${y - 5} L${x + 1.5} ${y - 1.5} L${x + 5} ${y} L${x + 1.5} ${y + 1.5} L${x} ${y + 5} L${x - 1.5} ${y + 1.5} L${x - 5} ${y} L${x - 1.5} ${y - 1.5}Z`} fill="#C9A24D" />
@@ -58,10 +92,9 @@ const Kalash = () => (
 );
 const Hawan = () => (
   <svg viewBox="0 0 160 120" className="art">
-    {[0, 1, 2].map((i) => <circle key={i} className="smoke" style={{ animationDelay: `${i * 1.2}s` }} cx={72 + i * 8} cy="60" r="8" fill="#B8AFA6" />)}
-    <path d="M20 112 H140 L128 94 H32Z" fill="#C9A24D" /><path d="M36 94 H124 L116 80 H44Z" fill="#A98552" />
-    <rect x="58" y="72" width="44" height="7" rx="3" fill="#7A5232" transform="rotate(-8 80 76)" /><rect x="58" y="72" width="44" height="7" rx="3" fill="#946440" transform="rotate(8 80 76)" />
-    <g transform="translate(80 78)"><Flame s={1.5} /></g><Sparkle x={52} y={60} /><Sparkle x={110} y={56} d={.7} />
+    {[0, 1, 2].map((i) => <circle key={i} className="smoke" style={{ animationDelay: `${i * 1.2}s` }} cx={72 + i * 8} cy="50" r="8" fill="#B8AFA6" />)}
+    <path d="M20 112 H140 L128 94 H32Z" fill="#C9A24D" /><path d="M36 94 H124 L116 82 H44Z" fill="#A98552" />
+    <g transform="translate(80 86)"><Fire s={.85} /></g>
   </svg>
 );
 const Haldi = () => (
@@ -80,96 +113,58 @@ const Garba = () => (
   </svg>
 );
 
-/* ---------- Faceless couple (invitation-style illustration) ---------- */
-const CoupleArt = () => (
-  <svg viewBox="0 0 150 232" className="couple-svg">
-    <g className="bob">
-      <ellipse cx="75" cy="227" rx="52" ry="5" fill="#000" opacity=".12" />
-      {/* groom */}
-      <rect x="36" y="150" width="11" height="70" fill="#E4D6BC" /><rect x="51" y="150" width="11" height="70" fill="#E4D6BC" />
-      <ellipse cx="40" cy="222" rx="10" ry="4.5" fill="#8A6A44" /><ellipse cx="58" cy="222" rx="10" ry="4.5" fill="#8A6A44" />
-      <rect x="44" y="58" width="9" height="14" fill="#D49C74" />
-      <path d="M22 78 Q48 64 74 78 L78 160 Q48 170 18 160Z" fill="#F7EEDD" />
-      <path d="M48 70 V164 M20 150 Q48 160 76 150" stroke="#B39255" strokeWidth="2" fill="none" />
-      {[90, 106, 122, 138].map((y) => <circle key={y} cx="52" cy={y} r="1.8" fill="#B39255" />)}
-      <path d="M26 76 L42 70 L74 150 L62 156Z" fill="#B9696B" />
-      <path d="M18 80 Q10 120 16 150 L26 150 Q24 120 30 84Z" fill="#F7EEDD" /><circle cx="21" cy="152" r="5" fill="#D49C74" />
-      <path d="M68 82 Q86 96 86 118 L77 120 Q76 102 62 92Z" fill="#F7EEDD" /><circle cx="84" cy="122" r="5" fill="#D49C74" />
-      <ellipse cx="48" cy="46" rx="13" ry="15" fill="#E5AE84" />
-      <path d="M32 44 Q32 18 48 16 Q64 18 64 44 Q48 34 32 44Z" fill="#E8A13A" /><path d="M33 40 Q48 31 63 40" stroke="#B9696B" strokeWidth="4" fill="none" />
-      <path d="M46 16 Q50 4 58 8 Q52 10 50 18Z" fill="#B39255" />
-      {/* bride */}
-      <path className="tail" d="M84 52 Q80 90 70 130 L104 118 L132 130 Q122 90 120 52Z" fill="#D07A80" opacity=".9" />
-      <path d="M86 96 Q102 88 118 96 L146 218 Q102 232 58 218Z" fill="#B8394A" />
-      <path d="M60 206 Q102 222 144 206" stroke="#E2C27B" strokeWidth="5" fill="none" />
-      {[80, 100, 120].map((x, i) => <circle key={x} cx={x + i * 4} cy={186 + (i === 1 ? 4 : 0)} r="2.4" fill="#E2C27B" />)}
-      <path d="M85 76 Q102 66 119 76 L121 102 Q102 110 83 102Z" fill="#8E2A3A" /><path d="M85 100 Q102 108 119 100" stroke="#E2C27B" strokeWidth="2" fill="none" />
-      <path d="M85 80 Q82 100 84 118 L78 120 Q76 98 81 80Z" fill="#D49C74" /><path d="M119 80 Q126 104 124 134 L130 132 Q132 104 123 80Z" fill="#D49C74" />
-      <circle cx="80" cy="122" r="5" fill="#D49C74" /><circle cx="127" cy="136" r="5" fill="#D49C74" />
-      <rect x="76" y="114" width="9" height="3" rx="1.5" fill="#E2C27B" /><rect x="122" y="128" width="9" height="3" rx="1.5" fill="#E2C27B" />
-      <rect x="97" y="62" width="10" height="12" fill="#D49C74" /><path d="M92 76 Q102 90 112 76" stroke="#E2C27B" strokeWidth="2.2" fill="none" />
-      <ellipse cx="102" cy="52" rx="12" ry="14" fill="#E5AE84" />
-      <path d="M86 56 Q86 24 102 22 Q118 24 118 56 Q112 34 102 34 Q92 34 86 56Z" fill="#D07A80" /><path d="M89 40 Q102 28 115 40" stroke="#E2C27B" strokeWidth="1.5" fill="none" />
-      <path d="M102 34 V42" stroke="#E2C27B" strokeWidth="1" /><circle cx="102" cy="44" r="2.4" fill="#E2C27B" />
-      <circle cx="90" cy="60" r="2" fill="#E2C27B" /><circle cx="114" cy="60" r="2" fill="#E2C27B" />
-      <path d="M78 122 Q83 138 88 124" stroke="#E8A13A" strokeWidth="5" fill="none" strokeLinecap="round" /><circle cx="83" cy="132" r="3" fill="#B8394A" />
-    </g>
-  </svg>
-);
-
 const VOWS = ["Nourishment", "Strength", "Prosperity", "Happiness", "Family", "Long life together", "Friendship & loyalty"];
 const ord = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh"];
 
-/* ---------- Scroll-driven pheras ---------- */
+/* ---------- Pheras: plays by itself when the section comes into view ---------- */
 function Pheras() {
   const ref = useRef(null);
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const appear = useTransform(p, [0.02, 0.12], [0, 1]);
-  const rise = useTransform(appear, [0, 1], [30, 0]);
-  const fire = useTransform(p, [0, 0.08], [0, 1]);
-  const rounds = useTransform(p, [0.12, 0.92], [0, 7]);
-  const th = useTransform(rounds, (r) => Math.PI / 2 + r * 2 * Math.PI);
-  const left = useTransform(th, (t) => `${50 + 33 * Math.cos(t)}%`);
-  const top = useTransform(th, (t) => `${74 + 14 * Math.sin(t)}%`);
-  const scale = useTransform(th, (t) => 0.86 + 0.14 * ((Math.sin(t) + 1) / 2));
-  const z = useTransform(th, (t) => (Math.sin(t) > 0 ? 3 : 1));
+  const inView = useInView(ref, { once: true, amount: 0.35 });
+  const [run, setRun] = useState(0);
   const [step, setStep] = useState(0);
-  useMotionValueEvent(rounds, "change", (r) => setStep(r <= 0.01 ? 0 : Math.min(7, Math.floor(r) + 1)));
+  const [done, setDone] = useState(false);
+  const rounds = useMotionValue(0), fire = useMotionValue(0), appear = useMotionValue(0);
+  const th = useTransform(rounds, (r) => Math.PI / 2 + r * 2 * Math.PI);
+  const left = useTransform(th, (t) => `${50 + 31 * Math.cos(t)}%`);
+  const top = useTransform(th, (t) => `${74 + 12 * Math.sin(t)}%`);
+  const scale = useTransform(th, (t) => 0.8 + 0.2 * ((Math.sin(t) + 1) / 2));
+  const z = useTransform(th, (t) => (Math.sin(t) > 0 ? 3 : 1));
+  const flip = useTransform(th, (t) => Math.max(-1, Math.min(1, Math.sin(t) * 4)));
+  useMotionValueEvent(rounds, "change", (r) => { setStep(r <= 0.01 ? 0 : Math.min(7, Math.floor(r) + 1)); setDone(r >= 6.99); });
+  useEffect(() => {
+    if (!inView) return;
+    rounds.set(0); fire.set(0); appear.set(0);
+    const a = [
+      animate(fire, 1, { duration: 1.4, ease }),
+      animate(appear, 1, { duration: 1.2, delay: 0.7 }),
+      animate(rounds, 7, { duration: 7 * 3.6, delay: 1.8, ease: "linear" }),
+    ];
+    return () => a.forEach((x) => x.stop());
+  }, [inView, run]);
   const petals = [8, 24, 40, 58, 74, 90];
 
   return (
-    <section className="pin" ref={ref}>
-      <div className="sticky">
-        <p className="kicker">{W.day2.date} · 8:00 PM</p>
-        <h2 className="phera-title">Pheras</h2>
-        <div className="scene">
-          {PHERAS_MEDIA ? (
-            /\.(mp4|webm)$/i.test(PHERAS_MEDIA) ? <video className="media" src={PHERAS_MEDIA} autoPlay loop muted playsInline /> : <img className="media" src={PHERAS_MEDIA} alt="Couple taking pheras" />
-          ) : (
-            <>
-              <svg className="garland" viewBox="0 0 420 40" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 8 Q210 50 420 8" stroke="#E8A13A" strokeWidth="7" strokeDasharray="0.1 9" strokeLinecap="round" fill="none" />
-                <path d="M0 18 Q210 60 420 18" stroke="#B9696B" strokeWidth="4" strokeDasharray="0.1 9" strokeLinecap="round" fill="none" />
-              </svg>
-              {petals.map((l, i) => <span key={l} className="petal" style={{ left: `${l}%`, animationDelay: `${i * 1.1}s` }} />)}
-              <div className="ring" />
-              <motion.div className="agni" style={{ scale: fire, opacity: fire, originY: 1, x: "-50%", y: "-100%" }}>
-                <svg viewBox="-40 -62 80 72"><path d="M-30 8 H30 L22 -6 H-22Z" fill="#C9A24D" /><g transform="translate(0 -4)"><Flame s={1.2} /></g></svg>
-              </motion.div>
-              <motion.div className="couple" style={{ left, top, scale, zIndex: z, opacity: appear, x: "-50%", y: "-100%", originY: 1 }}>
-                <motion.div style={{ y: rise }}><CoupleArt /></motion.div>
-              </motion.div>
-            </>
-          )}
-        </div>
-        <div className="caption" aria-live="polite">
-          <AnimatePresence mode="wait">
-            <motion.p key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
-              {step === 0 ? "Scroll to begin the seven steps" : <><b>{ord[step - 1]} phera</b> · {VOWS[step - 1]}</>}
-            </motion.p>
-          </AnimatePresence>
-        </div>
+    <section className="pheras" ref={ref}>
+      <p className="kicker">{W.day2.date} · 8:00 PM</p>
+      <h2 className="phera-title">Pheras</h2>
+      <div className="scene">
+        {petals.map((l, i) => <span key={l} className="petal" style={{ left: `${l}%`, animationDelay: `${i * 1.1}s` }} />)}
+        <motion.div className="glowfloor" style={{ opacity: fire }} />
+        <div className="ring" />
+        <motion.div className="agni" style={{ scale: fire, opacity: fire, originY: 1, x: "-50%", y: "-100%" }}><Kund /></motion.div>
+        <motion.div className="couple" style={{ left, top, scale, zIndex: z, opacity: appear, x: "-50%", y: "-100%", originY: 1 }}>
+          <span className="shadow" />
+          <motion.div style={{ scaleX: flip }}><img className="walk" src={COUPLE_IMG} alt="Couple taking pheras" draggable="false" /></motion.div>
+        </motion.div>
       </div>
+      <div className="caption" aria-live="polite">
+        <AnimatePresence mode="wait">
+          <motion.p key={done ? "done" : step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
+            {done ? <><b>Seven steps, seven promises</b> · together, always</> : step === 0 ? "The sacred fire is lit" : <><b>{ord[step - 1]} phera</b> · {VOWS[step - 1]}</>}
+          </motion.p>
+        </AnimatePresence>
+      </div>
+      {done && <button className="replay" onClick={() => setRun((n) => n + 1)}>Watch again</button>}
     </section>
   );
 }
@@ -272,6 +267,7 @@ export default function App() {
   const spin = useTransform(scrollY, [0, 3000], [0, 120]);
   return (
     <>
+      <SvgDefs />
       <AnimatePresence>{gate && <Gate onDone={() => setGate(false)} />}</AnimatePresence>
       <main>
         <section className="hero">
@@ -304,7 +300,6 @@ export default function App() {
         <section className="day" style={{ padding: 0 }}>
           <div className="wrap">
             <Reveal><h2>Wedding</h2></Reveal>
-            {/* <Reveal delay={0.15}><Venue v={W.day2} /></Reveal> */}
           </div>
         </section>
 
@@ -312,7 +307,6 @@ export default function App() {
 
         <section className="day venue-sec">
           <div className="wrap">
-            {/* <Reveal><h2>Venue</h2><p className="when">{W.day2.date} · 8:00 PM</p></Reveal> */}
             <Reveal delay={0.15}><Venue v={W.day2} /></Reveal>
           </div>
         </section>
