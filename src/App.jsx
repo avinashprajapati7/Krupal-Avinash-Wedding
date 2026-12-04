@@ -115,8 +115,8 @@ const Garba = () => (
   </svg>
 );
 
-const ORD_HI = ["पहला", "दूसरा", "तीसरा", "चौथा", "पाँचवाँ", "छठा", "सातवाँ"];
-const VOWS_HI = ["अन्न और पोषण", "बल और आरोग्य", "धन और समृद्धि", "सुख और सौहार्द", "परिवार और संतान", "दीर्घ आयु", "मित्रता और निष्ठा"];
+const ORD = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh"];
+const VOWS = ["Nourishment", "Strength", "Prosperity", "Happiness", "Family", "Long life together", "Friendship & loyalty"];
 const PETAL_COLORS = ["#E8607A", "#C9344F", "#F4A7B5", "#F2A33A", "#FFD27D", "#F7C6D0"];
 
 /* ---------- Rose / flower petal shower (fullscreen) ---------- */
@@ -234,14 +234,14 @@ function Pheras() {
           <motion.div style={{ scaleX: flip }}><img className="walk" src={COUPLE_IMG} alt="Couple taking pheras" draggable="false" /></motion.div>
         </motion.div>
       </div>
-      <div className="caption hi-text" lang="hi" aria-live="polite">
+      <div className="caption" aria-live="polite">
         <AnimatePresence mode="wait">
           <motion.p key={done ? "done" : step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
-            {done ? <b>सात फेरे, सात वचन</b> : step === 0 ? "पावन अग्नि प्रज्वलित हुई" : <><b>{ORD_HI[step - 1]} फेरा</b> · {VOWS_HI[step - 1]}</>}
+            {done ? <b>Seven steps, seven promises</b> : step === 0 ? "The sacred fire is lit" : <><b>{ORD[step - 1]} phera</b> · {VOWS[step - 1]}</>}
           </motion.p>
         </AnimatePresence>
       </div>
-      {done && !finale && <button className="replay" lang="hi" onClick={() => setRun((n) => n + 1)}>फिर से देखें</button>}
+      {done && !finale && <button className="replay" onClick={() => setRun((n) => n + 1)}>Watch again</button>}
     </section>
   );
 }
